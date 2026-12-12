@@ -7,7 +7,7 @@ st.set_page_config(page_title="Aryabot 2.0", layout="centered")
 
 st.markdown("""
     <style>
-    .stApp {
+    body, .stApp, footer {
         background-color: #060d1f;
         color: #f0f6ff;
         font-family: sans-serif;
@@ -18,8 +18,8 @@ st.markdown("""
         border-radius: 15px;
         padding: 20px;
         text-align: center;
+        margin-top: 25px;
         margin-bottom: 20px;
-        box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
     }
     .header-box h1 {
         color: #38bdf8;
@@ -31,7 +31,6 @@ st.markdown("""
         border-radius: 15px;
         padding: 15px;
         margin-bottom: 12px;
-        box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
     }
     .sender-name {
         color: #38bdf8;
@@ -50,7 +49,7 @@ ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 bot_rules = """
 You are Aryabot 2.0, a smart and friendly AI assistant built by Arya.
-- Arya is a young coder who builds websites and AI projects using Python, HTML, and CSS.
+- Arya is a young coder who builds AI projects.
 - Keep your answers natural, clear, and helpful.
 - Do not randomly bring up Arya during normal questions, but if someone asks who made you or says "I'm Arya", respond warmly and give Arya credit as your creator.
 - Never mention Google, Gemini, or any other AI company.
