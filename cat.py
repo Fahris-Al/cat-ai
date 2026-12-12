@@ -7,8 +7,8 @@ st.set_page_config(page_title="Aryabot 2.0", layout="centered")
 
 st.markdown("""
     <style>
-    body, .stApp, footer {
-        background-color: #060d1f;
+    body, .stApp, .stBottom, .stBottom > div {
+        background-color: #060d1f !important;
         color: #f0f6ff;
         font-family: sans-serif;
     }
@@ -36,6 +36,15 @@ st.markdown("""
         color: #38bdf8;
         font-weight: bold;
         margin-bottom: 5px;
+    }
+    .stChatInput, .stChatInput > div {
+        background-color: #0b1736 !important;
+        border: 1px solid #38bdf8 !important;
+        border-radius: 15px !important;
+    }
+    .stChatInput textarea {
+        background-color: #0b1736 !important;
+        color: #f0f6ff !important;
     }
     </style>
 
