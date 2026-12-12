@@ -1,7 +1,7 @@
 import os
-import io
+import json
 import streamlit as st
-from gtts import gTTS
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -78,12 +78,17 @@ if "last_voice_id" not in st.session_state:
     st.session_state.last_voice_id = None
 
 def speak_text(reply_text):
-    clean_text = reply_text.replace("*", "").replace("#", "")
-    tts = gTTS(text=clean_text, lang="en")
-    audio_data = io.BytesIO()
-    tts.write_to_fp(audio_data)
-    audio_data.seek(0)
-    st.audio(audio_data, format="audio/mp3", autoplay=True)
+    clean_text = reply_text.replace("*", "").replace("#", "").replace("\n", " ")
+    safe_json_text = json.dumps(clean_text)
+    components.html(f"""
+        <script>
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance({safe_json_text});
+            msg.lang = 'en-US';
+            msg.rate = 1.0;
+            window.speechSynthesis.speak(msg);
+        </script>
+    """, height=0)
 
 for message in st.session_state.chat_history:
     with st.chat_message(message["role"]):
