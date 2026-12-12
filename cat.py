@@ -1,7 +1,5 @@
 import os
-import json
 import streamlit as st
-import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -15,40 +13,60 @@ st.markdown("""
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .stApp {
-        background-color: #ffffff;
-        color: #1f2937;
+        background-color: #050505;
+        color: #f8fafc;
     }
     header[data-testid="stHeader"] {
         background: transparent;
     }
+    .block-container {
+        max-width: 750px;
+        margin: 0 auto;
+        padding-top: 2rem;
+    }
     .main-header {
         text-align: center;
-        padding: 1.5rem 0 2rem 0;
-        border-bottom: 1px solid #f3f4f6;
-        margin-bottom: 1.5rem;
+        padding: 1.75rem 1.5rem;
+        background-color: #0a0a0a;
+        border: 1px solid #00f5d4;
+        border-radius: 16px;
+        box-shadow: 0 0 18px rgba(0, 245, 212, 0.25);
+        margin-bottom: 1.75rem;
     }
     .main-header h1 {
-        font-size: 1.85rem;
-        font-weight: 600;
-        color: #111827;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #00f5d4;
+        text-shadow: 0 0 12px rgba(0, 245, 212, 0.55);
         margin: 0;
         letter-spacing: -0.02em;
     }
     .main-header p {
         font-size: 0.95rem;
-        color: #6b7280;
-        margin-top: 0.35rem;
+        color: #94a3b8;
+        margin-top: 0.4rem;
+        margin-bottom: 0;
     }
     div[data-testid="stChatMessage"] {
-        background-color: #f9fafb;
-        border: 1px solid #f3f4f6;
+        background-color: #0d0d0d;
+        border: 1px solid rgba(0, 245, 212, 0.3);
         border-radius: 16px;
         padding: 1rem 1.25rem;
-        margin-bottom: 0.75rem;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        margin-bottom: 0.85rem;
+        box-shadow: 0 0 10px rgba(0, 245, 212, 0.08);
+    }
+    div[data-testid="stChatMessage"] p {
+        color: #f1f5f9;
+        line-height: 1.6;
+    }
+    div[data-testid="stBottom"] {
+        background-color: #050505;
     }
     div[data-testid="stChatInput"] {
+        border: 1px solid #00f5d4;
         border-radius: 24px;
+        background-color: #0d0d0d;
+        box-shadow: 0 0 12px rgba(0, 245, 212, 0.2);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -56,7 +74,7 @@ st.markdown("""
 st.markdown("""
     <div class="main-header">
         <h1>Aryabot 2.0</h1>
-        <p>Ask anything, type or use your voice</p>
+        <p>Ask anything</p>
     </div>
 """, unsafe_allow_html=True)
 
@@ -74,51 +92,13 @@ You are Aryabot 2.0, a smart, helpful, and natural-sounding AI assistant.
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
-if "last_voice_id" not in st.session_state:
-    st.session_state.last_voice_id = None
-
-def speak_text(reply_text):
-    clean_text = reply_text.replace("*", "").replace("#", "").replace("\n", " ")
-    safe_json_text = json.dumps(clean_text)
-    components.html(f"""
-        <script>
-            window.speechSynthesis.cancel();
-            var msg = new SpeechSynthesisUtterance({safe_json_text});
-            msg.lang = 'en-US';
-            msg.rate = 1.0;
-            window.speechSynthesis.speak(msg);
-        </script>
-    """, height=0)
-
 for message in st.session_state.chat_history:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
-voice_recording = st.audio_input("Voice input")
 typed_message = st.chat_input("Message Aryabot 2.0...")
 
-if voice_recording and voice_recording.file_id != st.session_state.last_voice_id:
-    st.session_state.last_voice_id = voice_recording.file_id
-    audio_bytes = voice_recording.read()
-
-    st.session_state.chat_history.append({"role": "user", "content": "Voice message"})
-    with st.chat_message("user"):
-        st.write("Voice message")
-
-    with st.chat_message("assistant"):
-        audio_part = types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav")
-        bot_reply = ai_client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=["Listen to this voice message and answer it naturally.", audio_part],
-            config=types.GenerateContentConfig(
-                system_instruction=bot_rules
-            ),
-        )
-        st.write(bot_reply.text)
-        speak_text(bot_reply.text)
-        st.session_state.chat_history.append({"role": "assistant", "content": bot_reply.text})
-
-elif typed_message:
+if typed_message:
     st.session_state.chat_history.append({"role": "user", "content": typed_message})
     with st.chat_message("user"):
         st.write(typed_message)
@@ -132,5 +112,4 @@ elif typed_message:
             ),
         )
         st.write(bot_reply.text)
-        speak_text(bot_reply.text)
         st.session_state.chat_history.append({"role": "assistant", "content": bot_reply.text})
