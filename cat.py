@@ -3,9 +3,9 @@ import streamlit as st
 from google import genai
 
 st.set_page_config(page_title="My Custom AI", page_icon="🤖")
-st.title("🤖 My Custom AI")
+st.title("🤖 My Custom MEEBO AI")
 
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+client = genai.Client(vertexai=True, api_key=os.environ.get("GEMINI_API_KEY"))
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
